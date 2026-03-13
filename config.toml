@@ -20,6 +20,7 @@ seg_duration = 16
 segmentation_step = 0.1
 batch_size = 32
 apply_median_filtering = true
+median_filter_size = 11   # stronger temporal smoothing
 
 [clustering.args]
 method = 'AgglomerativeClustering'
@@ -27,8 +28,10 @@ min_speakers = 2
 max_speakers = 2
 ahc_criterion = "distance"
 ahc_threshold = 0.6
+min_cluster_size = 13
+
+# Fa and Fb are ignored in AHC but kept here for compatibility
 Fa = 0.07
 Fb = 0.8
 lda_dim = 128
 max_iters = 20
-min_cluster_size = 13

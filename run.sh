@@ -11,12 +11,33 @@ rttm_dir='rttm'                   			# name of the directory containing the refe
 dest_dir='data_directory/gen_rttm'               	# name of the directory where the DiariZen output rttms need to be stored
 config_path='config.toml'         			# Path to the config file
 
+############### Module 0: Audio preprocessing
+raw_wav_dir='data_org/data/wav'   			# directory containing original (raw) wav files
+proc_wav_dir="$data_dir_path/$dir_containing_files/$wav_dir"   # directory to store processed wav files
+
+echo "=== Module 0: Audio preprocessing ==="
+rm -rf $proc_wav_dir
+mkdir -p $proc_wav_dir
+
+python module0_preprocess.py $raw_wav_dir $proc_wav_dir
+
 ############### Speaker diarization using DiariZen
 conda activate diarizen
 python3 DiariZen/inference_withConfigFile.py $data_dir_path $dir_containing_files/$wav_dir $dest_dir $config_path 2> inf_log.txt
-conda deactivate
+
 echo "Per-file diarization outputs are availabel in $dest_dir"
 echo "Please refer to inf_log.txt for errors"
+
+############### Module 1.5: RTTM label consistency correction (IN-PLACE)
+echo "=== Module 1.5: RTTM label consistency correction (in-place) ==="
+
+for rttm in $dest_dir/*.rttm; do
+   tmp_rttm="${rttm}.tmp"
+   python rttm_label_consistency.py $rttm $tmp_rttm
+   mv $tmp_rttm $rttm
+done
+
+echo "Label-consistency correction applied to RTTMs in $dest_dir"
 
 ############### Scoring
 echo "SCORING ...."
@@ -33,7 +54,7 @@ else
    cat $data_dir_path/$dir_containing_files/$rttm_dir/* > $ref_rttm
    cat $dest_dir/* > $gen_rttm
    
-   DiariZen/dscore/score.py -r $ref_rttm -s $gen_rttm > $data_dir_path/score/final_score.out 2> $data_dir_path/score/final_score.err
+   python DiariZen/dscore/score.py -r $ref_rttm -s $gen_rttm > $data_dir_path/score/final_score.out 2> $data_dir_path/score/final_score.err
    der=$(cat $data_dir_path/score/final_score.out | grep  "*** OVERALL" |awk '{print $4}')
    echo "************************************************"
    echo ""
@@ -42,3 +63,4 @@ else
    echo "************************************************"
    echo "Error and results file present at $data_dir_path/score"
 fi
+conda deactivate

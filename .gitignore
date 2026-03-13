@@ -1,0 +1,37 @@
+# User-requested large data folders
+/data_directory/
+/data_directory_dev_old/
+/data_directory_eval/
+/data_org/
+
+# Conda environments and local Python envs
+/.conda/
+/conda-meta/
+/env/
+/venv/
+/.venv/
+
+# Python caches/build artifacts
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.eggs/
+/build/
+/dist/
+
+# Logs and temporary outputs
+*.log
+*.out
+*.err
+*.tmp
+*.swp
+
+# Jupyter/IPython
+.ipynb_checkpoints/
+
+# IDE/OS artifacts
+.vscode/
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
